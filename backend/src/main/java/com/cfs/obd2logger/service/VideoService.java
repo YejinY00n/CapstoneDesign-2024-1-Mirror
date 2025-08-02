@@ -2,6 +2,7 @@ package com.cfs.obd2logger.service;
 
 
 import com.cfs.obd2logger.dto.VideoDTO;
+import com.cfs.obd2logger.dto.VideoUploadCallbackDto;
 import com.cfs.obd2logger.entity.User;
 import com.cfs.obd2logger.entity.Video;
 import com.cfs.obd2logger.repository.UserRepository;
@@ -32,7 +33,8 @@ public class VideoService {
   public void saveVideo(String deviceId, String thumbnail, String fileName,
       LocalDateTime createdDate, LocalDateTime endDate) {
     try {
-      User user = userRepository.findByDeviceId(deviceId);
+      User user = userRepository.findByDeviceId(deviceId)
+          .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
 
       // 동영상 엔티티 생성
       Video video = Video.builder()
@@ -52,7 +54,8 @@ public class VideoService {
    * 사용자의 비디오 조회
    */
   public Video findVideo(String deviceId, String title) {
-    User user = userRepository.findByDeviceId(deviceId);
+    User user = userRepository.findByDeviceId(deviceId)
+        .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
     return videoRepository.findByUserAndTitle(user, title);
   }
 
@@ -60,7 +63,8 @@ public class VideoService {
    * 사용자의 모든 동영상 조회
    */
   public List<VideoDTO> findAllVideo(String deviceId) {
-    User user = userRepository.findByDeviceId(deviceId);
+    User user = userRepository.findByDeviceId(deviceId)
+        .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
     List<Video> videoList = videoRepository.findAllByUser(user);
     return ListEntityToListDTO(videoList);
   }
@@ -69,7 +73,8 @@ public class VideoService {
    * 사용자의 모든 동영상 삭제
    */
   public int deleteVideo(String deviceId) {
-    User user = userRepository.findByDeviceId(deviceId);
+    User user = userRepository.findByDeviceId(deviceId)
+        .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
     int deleted = videoRepository.deleteAllByUser(user);
     if (deleted > 0) {
       s3Service.deleteFolder(deviceId);
@@ -148,5 +153,23 @@ public class VideoService {
    */
   public String generateFileName(String fileName) {
     return fileName + "_" + UUID.randomUUID();
+  }
+
+  /**
+   * Presigned Url 업로드 후 콜백 함수
+   */
+  public void handleUrlUploadCallback(VideoUploadCallbackDto dto) {
+    User user = userRepository.findByDeviceId(dto.getDeviceId())
+        .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
+
+    Video video = Video.builder()
+        .user(user)
+        .title(dto.getTitle())
+        .filePath(dto.getFilePath())
+        .createdDate(dto.getCreatedDate())
+        .endDate(dto.getEndDate())
+        .build();
+
+    videoRepository.save(video);
   }
 }

@@ -1,6 +1,7 @@
 package com.cfs.obd2logger.controller;
 
 import com.cfs.obd2logger.dto.VideoDTO;
+import com.cfs.obd2logger.dto.VideoUploadCallbackDto;
 import com.cfs.obd2logger.service.VideoService;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,7 +30,7 @@ public class VideoController {
   /**
    * 파일 업로드 (Pre-signed URL 발급 방식) (요청 날짜 포맷: yyyy-MM-dd'T'HH:mm) ex) 2020-11-11T12:34
    */
-  @GetMapping("/URL-upload")
+  @GetMapping("/url-upload")
   public ResponseEntity<?> uploadUrlVideo(@RequestParam("deviceId") String deviceId,
       @RequestParam("fileName") String fileName,
       @RequestParam("extension") String extension,
@@ -36,7 +38,7 @@ public class VideoController {
       @RequestParam("endDate") @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime endDate) {
     String uuidFileName = videoService.generateFileName(fileName) + "." + extension;
     String URL = videoService.uploadUrlVideo(deviceId, uuidFileName);
-    videoService.handleAfterUrlUpload(deviceId, createdDate, endDate, uuidFileName);
+    // videoService.handleAfterUrlUpload(deviceId, createdDate, endDate, uuidFileName);
     return ResponseEntity.ok().body(URL);
   }
 
@@ -86,4 +88,14 @@ public class VideoController {
     int deleted = videoService.deleteVideo(deviceId);
     return ResponseEntity.ok().body(deleted);
   }
+
+  /**
+   *  Presigned Url 동영상 업로드 후 콜백 함수
+   */
+  @PostMapping("/url-upload/callback")
+  public ResponseEntity<Void> handleUrlUploadCallback(@RequestBody VideoUploadCallbackDto dto) {
+    videoService.handleUrlUploadCallback(dto);
+    return ResponseEntity.ok().build();
+  }
+
 }

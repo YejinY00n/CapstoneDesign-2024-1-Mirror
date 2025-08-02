@@ -290,7 +290,8 @@ public class ObdLogService {
    */
   private boolean isValidDeviceId(String deviceId) {
     try {
-      User user = userRepository.findByDeviceId(deviceId);
+      User user = userRepository.findByDeviceId(deviceId)
+          .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
       return true;
     } catch (Exception e) {
       return false;
@@ -308,7 +309,8 @@ public class ObdLogService {
       for (ObdLogDTO obdDto : obdLogDTOList) {
         user = null;
         deviceId = obdDto.getDeviceId();
-        user = userRepository.findByDeviceId(deviceId);
+        user = userRepository.findByDeviceId(deviceId)
+            .orElseThrow(() -> new IllegalArgumentException("Invalid device ID"));
         if (user == null) {
           return false;
         }

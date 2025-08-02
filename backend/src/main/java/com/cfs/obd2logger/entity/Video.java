@@ -17,7 +17,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-@ToString   // TODO 테스트 후 삭제
 @Entity
 @Getter
 @Setter
