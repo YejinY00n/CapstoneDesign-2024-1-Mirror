@@ -104,7 +104,7 @@ public class S3Service {
 
     GeneratePresignedUrlRequest generatePresignedUrlRequest =
         new GeneratePresignedUrlRequest(bucket, filePath)
-            .withMethod(HttpMethod.PUT)           // 파일 다운로드 URL (GET)
+            .withMethod(HttpMethod.PUT)           // 파일 업로드 URL (PUT)
             .withExpiration(expiration);
     return amazonS3Client.generatePresignedUrl(generatePresignedUrlRequest).toString();
   }

@@ -3,15 +3,15 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${END_POINT}:3306/cfsDB?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: admin
-    password: ${PASSWORD}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   servlet:
     multipart:
       enabled: true # 멀티파트 업로드 지원여부 (default: true)
       file-size-threshold: 0B # 파일을 디스크에 저장하지 않고 메모리에 저장하는 최소 크기 (default: 0B)
       location: /users/charming/temp # 업로드된 파일이 임시로 저장되는 디스크 위치 (default: WAS가 결정)
-      max-file-size: 100MB # 한개 파일의 최대 사이즈 (default: 1MB)
-      max-request-size: 100MB # 한개 요청의 최대 사이즈 (default: 10MB)
+      max-file-size: 300MB # 한개 파일의 최대 사이즈 (default: 1MB)
+      max-request-size: 300MB # 한개 요청의 최대 사이즈 (default: 10MB)
 
   # spring data jpa 설정
   jpa:
@@ -44,3 +44,14 @@ cloud:
     credentials:
       access-key: ${S3_ACCESS_KEY}
       secret-key: ${S3_SECRET_KEY}
+
+# grafana
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
