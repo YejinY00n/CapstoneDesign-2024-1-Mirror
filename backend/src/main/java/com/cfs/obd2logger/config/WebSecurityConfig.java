@@ -39,8 +39,8 @@ public class WebSecurityConfig {
             .sessionManagement(sessionM -> sessionM
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-            .authorizeHttpRequests(authorize->authorize
-                .requestMatchers("/user/**", "/api/obdlog/**","/video/**").permitAll()
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/user/**", "/api/obdlog/**", "/video/**", "/actuator/prometheus").permitAll()
                 .anyRequest().authenticated()
             );
 
