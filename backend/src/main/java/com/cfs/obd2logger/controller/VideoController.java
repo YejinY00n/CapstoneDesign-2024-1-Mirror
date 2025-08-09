@@ -9,7 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+@Slf4j
 @RestController
 @RequestMapping("/video")
 @RequiredArgsConstructor
@@ -51,12 +55,17 @@ public class VideoController {
       @RequestParam("createdDate") @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime createdDate,
       @RequestParam("endDate") @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm") LocalDateTime endDate)
       throws Exception {
-    // 동영상 업로드
-    String videoName = video.getOriginalFilename();
-    videoService.uploadVideo(video, deviceId);
-    // 동영상 업로드 이후 작업 처리 (비동기)
-    videoService.handleAfterUpload(video, deviceId, createdDate, endDate, videoName);
-    return ResponseEntity.ok().body(videoName);
+    try {
+      // 동영상 업로드
+      String videoName = video.getOriginalFilename();
+      videoService.uploadVideo(video, deviceId);
+      // 동영상 업로드 이후 작업 처리 (비동기)
+      videoService.handleAfterUpload(video, deviceId, createdDate, endDate, videoName);
+    } catch (Exception e) {
+      log.error("파일 업로드 실패", e);  // 로그 출력
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+    }
+    return ResponseEntity.ok().body("UPLOAD SUCCESS DEVICE ID: "+ deviceId);
   }
 
   /**

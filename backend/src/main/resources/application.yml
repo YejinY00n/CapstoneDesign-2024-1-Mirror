@@ -35,7 +35,7 @@ jwt:
 cloud:
   aws:
     s3:
-      bucket: cfs.video  # s3 버킷 이름
+      bucket: cfs-video  # s3 버킷 이름
     region:
       static: ap-northeast-2  # region
       auto: false
